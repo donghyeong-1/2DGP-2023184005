@@ -28,10 +28,20 @@ def init():
     global boy
 
     boy = Boy()
-    game_world.add_oject(boy)
-
     grass = Grass()
+    global balls 
+    balls = [Ball(random.randint(100, 1500), 60, 0) for _ in range(30)]
+ 
+    # 생성된객체들을 game_world에 등록
+    game_world.add_oject(boy)
     game_world.add_oject(grass, 0)
+    game_world.add_objects(balls, 1)
+
+    # 생성된 객체들의 충돌 관게를 등록 
+    game_world.add_collision_pairs("boy:ball", boy, None)
+
+    for ball in balls:
+        game_world.add_collision_pairs("boy:ball", None, ball)
 
 
 def pause():
@@ -50,6 +60,7 @@ def finish():
 
 def update():
     game_world.update()
+    game_world.handle_collision()
 
 def render():
     clear_canvas()

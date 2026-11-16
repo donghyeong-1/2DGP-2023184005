@@ -25,23 +25,31 @@ def pop_mode():
     else:
         quit()
 
-
 def quit():
     global running
     running = False
 
+frame_time = 0.0
 
 def run(start_mode):
     global running, stack
     running = True
     stack = [start_mode]
+
+    global frame_time
+    frame_time = 0.0
+    current_time = time.time()
     try:
         start_mode.init()
         while running:
             stack[-1].handle_events()
             stack[-1].update()
             stack[-1].render()
-            time.sleep(0.02)
+            frame_time = time.time() - current_time
+            frame_rate = 1.0 / frame_time
+            current_time += frame_time
+            
+            # print(f'Frame Time: {frame_time}, Frame Rate: {frame_rate}')
     finally:
         while stack:
             stack.pop().finish()

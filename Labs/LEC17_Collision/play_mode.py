@@ -37,6 +37,9 @@ def init():
     game_world.add_oject(grass, 0)
     game_world.add_objects(balls, 1)
 
+    zombies = [Zombie() for _ in range(4)]
+    game_world.add_objects(zombies, 1)
+
     # 생성된 객체들의 충돌 관게를 등록 
     game_world.add_collision_pairs("boy:ball", boy, None)
 

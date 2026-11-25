@@ -1,6 +1,7 @@
 import random
 import math
 
+import py_trees
 from pico2d import load_image, load_font, draw_rectangle, get_canvas_width, get_canvas_height
 
 import game_framework
@@ -19,6 +20,16 @@ ACTION_PER_TIME = 1.0 / TIME_PER_ACTION
 FRAMES_PER_ACTION = 10
 
 ANIMATION_NAMES = ['Walk', 'Idle']
+
+
+class Action(py_trees.behaviour.Behaviour):
+    def __init__(self, name, func, *args):
+        super().__init__(name)
+        self.func = func
+        self.args = args
+
+    def update(self):
+        return self.func(*self.args)
 
 
 class Zombie:
@@ -46,11 +57,46 @@ class Zombie:
         self.ball_count = 0  # 주운 공의 개수
 
         self.tx, self.ty = 1000, 1000  # 목표 위치
+        self.build_behavior_tree()
+
+    def set_target_location(self, x=None, y=None):
+        self.tx = x if x is not None else random.randint(100, get_canvas_width() - 100)
+        self.ty = y if y is not None else random.randint(100, get_canvas_height() - 100)
+        return py_trees.common.Status.SUCCESS
+
+    def move_to(self, r=10.0):
+        dx = self.tx - self.x
+        dy = self.ty - self.y
+        distance = math.hypot(dx, dy)
+
+        if distance <= r:
+            self.speed = 0.0
+            self.state = 'Idle'
+            return py_trees.common.Status.SUCCESS
+
+        self.dir = math.atan2(dy, dx)
+        self.speed = RUN_SPEED_PPS
+        self.state = 'Walk'
+        step = min(self.speed * game_framework.frame_time, distance)
+        self.x += math.cos(self.dir) * step
+        self.y += math.sin(self.dir) * step
+        return py_trees.common.Status.RUNNING
+
+    def build_behavior_tree(self):
+        set_target_location = Action('Set Target Location', self.set_target_location)
+        move_to = Action('Move To', self.move_to)
+
+        root = py_trees.composites.Sequence(
+            name='Wander',
+            memory=True,
+            children=[set_target_location, move_to],
+        )
+        self.bt = py_trees.trees.BehaviourTree(root)
 
     def update(self):
         dt = game_framework.frame_time
         self.frame = (self.frame + FRAMES_PER_ACTION * ACTION_PER_TIME * dt) % FRAMES_PER_ACTION
-        # 여기를 채우시오.
+        self.bt.tick()
 
     def draw(self):
         image = Zombie.images[self.state][int(self.frame)]

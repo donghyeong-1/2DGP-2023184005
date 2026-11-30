@@ -1,4 +1,5 @@
 import os
+import tomllib
 
 from pico2d import *
 import game_framework
@@ -44,7 +45,20 @@ def create_new_world():
     game_world.add_object(common.boy)
     game_world.add_collision_pair('boy:ball', common.boy, None)
 
+    # zombie_data.toml 에서 좀비 정보를 읽어 생성한다.
+    with open('zombie_data.toml', 'rb') as f:
+        zombie_data_list = tomllib.load(f)['zombies']
 
+    for data in zombie_data_list:
+        zombie = Zombie(
+            name=data['name'],
+            x=data['x'],
+            y=data['y'],
+            size=data['size'],
+            loc_no=data['loc_no'],
+        )
+        game_world.add_object(zombie)
+        game_world.add_collision_pair('zombie:ball', zombie, None)
 
     for ball in balls:
         game_world.add_collision_pair('boy:ball', None, ball)
@@ -52,7 +66,16 @@ def create_new_world():
 
 
 def load_saved_world():
-    pass
+    if not os.path.exists('game.sav'):
+        print('No saved game found!')
+        return False
+    game_world.load()
+    for layer in game_world.world:
+        for o in layer:
+            if isinstance(o, Boy):
+                common.boy = o
+                break
+    return True
 
 
 def handle_events():
@@ -66,6 +89,11 @@ def handle_events():
             create_new_world()
             game_framework.change_mode(play_mode)
             return  # 모드를 바꿨으므로 남은 이벤트는 처리하지 않는다.
+        elif event.type == SDL_KEYDOWN and event.key == SDLK_l:
+            print('Load Saved World!')
+            if load_saved_world():
+                game_framework.change_mode(play_mode)
+                return
 
 
 def update():

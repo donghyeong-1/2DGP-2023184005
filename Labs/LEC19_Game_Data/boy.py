@@ -132,3 +132,18 @@ class Boy:
     def handle_collision(self, group, other):
         if group == 'boy:ball':
             self.ball_count += 1
+
+    def __getstate__(self):
+        return {
+            'x': self.x,
+            'y': self.y,
+            'face_dir': self.face_dir,
+            'ball_count': self.ball_count,
+        }
+
+    def __setstate__(self, state):
+        self.__init__()
+        self.x = state['x']
+        self.y = state['y']
+        self.face_dir = state['face_dir']
+        self.ball_count = state['ball_count']

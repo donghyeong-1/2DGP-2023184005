@@ -34,3 +34,9 @@ class Ball:
                 game_world.remove_object(self)  # 소년이 공을 줍는다.
             case 'zombie:ball':
                 game_world.remove_object(self)  # 좀비가 공을 줍는다.
+
+    def __getstate__(self):
+        return {'x': self.x, 'y': self.y, 'radius': self.radius}
+
+    def __setstate__(self, state):
+        self.__init__(x=state['x'], y=state['y'])

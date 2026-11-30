@@ -1,3 +1,5 @@
+import pickle
+
 world = [[], [], []]  # 0: 배경, 1: 오브젝트, 2: UI
 
 # 충돌 그룹: { 'a:b' : [ [a 그룹 객체들], [b 그룹 객체들] ] }
@@ -89,5 +91,18 @@ def handle_collisions():
                 if collide(a, b):
                     a.handle_collision(group, b)
                     b.handle_collision(group, a)
+
+
+def save():
+    with open('game.sav', 'wb') as f:
+        pickle.dump([world, collision_pairs], f)
+
+
+def load():
+    with open('game.sav', 'rb') as f:
+        loaded_world, loaded_pairs = pickle.load(f)
+    world[:] = loaded_world
+    collision_pairs.clear()
+    collision_pairs.update(loaded_pairs)
 
 

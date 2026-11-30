@@ -347,3 +347,23 @@ class Zombie:
     def handle_collision(self, group, other):
         if group == 'zombie:ball':
             self.ball_count += 1
+
+    def __getstate__(self):
+        return {
+            'name': self.name,
+            'x': self.x,
+            'y': self.y,
+            'size': self.size,
+            'ball_count': self.ball_count,
+            'loc_no': self.loc_no,
+        }
+
+    def __setstate__(self, state):
+        self.__init__(
+            name=state['name'],
+            x=state['x'],
+            y=state['y'],
+            size=state['size'],
+            loc_no=state['loc_no'],
+        )
+        self.ball_count = state['ball_count']
